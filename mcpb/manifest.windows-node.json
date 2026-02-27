@@ -1,0 +1,144 @@
+﻿{
+  "manifest_version": "0.3",
+  "name": "amadeus-flight-mcp",
+  "display_name": "Amadeus Flight MCP",
+  "version": "0.1.0",
+  "description": "Amadeus flight MCP server for fare and seat lookup with quota protection",
+  "author": {
+    "name": "wkawk"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/server.js"
+      ],
+      "env": {
+        "AMADEUS_CLIENT_ID": "${user_config.amadeus_client_id}",
+        "AMADEUS_CLIENT_SECRET": "${user_config.amadeus_client_secret}",
+        "AMADEUS_HOST": "${user_config.amadeus_host}",
+        "AMADEUS_TIMEOUT_SECONDS": "${user_config.amadeus_timeout_seconds}",
+        "CACHE_TTL_SECONDS": "${user_config.cache_ttl_seconds}",
+        "PRICE_CACHE_TTL_SECONDS": "${user_config.price_cache_ttl_seconds}",
+        "MAX_REQUESTS_PER_MINUTE": "${user_config.max_requests_per_minute}",
+        "MAX_REQUESTS_PER_DAY": "${user_config.max_requests_per_day}",
+        "ALLOW_STALE_CACHE_ON_LIMIT": "${user_config.allow_stale_cache_on_limit}",
+        "QUOTA_STATE_FILE": "${user_config.quota_state_file}",
+        "DOTENV_CONFIG_QUIET": "true"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "quota_status",
+      "description": "현재 API 사용량과 제한값 조회"
+    },
+    {
+      "name": "search_flight_offers",
+      "description": "항공권 오퍼 조회"
+    },
+    {
+      "name": "search_flights_excel_rows",
+      "description": "Excel 친화 row 데이터 조회"
+    },
+    {
+      "name": "price_flight_offer",
+      "description": "선택 오퍼 가격 재조회"
+    },
+    {
+      "name": "search_and_price_top",
+      "description": "상위 N개 오퍼 가격 재조회"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "user_config": {
+    "amadeus_client_id": {
+      "type": "string",
+      "title": "Amadeus Client ID",
+      "description": "Amadeus API Client ID",
+      "required": true,
+      "sensitive": true
+    },
+    "amadeus_client_secret": {
+      "type": "string",
+      "title": "Amadeus Client Secret",
+      "description": "Amadeus API Client Secret",
+      "required": true,
+      "sensitive": true
+    },
+    "amadeus_host": {
+      "type": "string",
+      "title": "Amadeus Host",
+      "description": "https://api.amadeus.com (production) or https://test.api.amadeus.com (test)",
+      "default": "https://api.amadeus.com"
+    },
+    "amadeus_timeout_seconds": {
+      "type": "number",
+      "title": "API Timeout Seconds",
+      "description": "HTTP timeout for Amadeus API calls",
+      "default": 20,
+      "min": 5,
+      "max": 120
+    },
+    "cache_ttl_seconds": {
+      "type": "number",
+      "title": "Search Cache TTL",
+      "description": "Search response cache TTL in seconds",
+      "default": 20,
+      "min": 1,
+      "max": 300
+    },
+    "price_cache_ttl_seconds": {
+      "type": "number",
+      "title": "Price Cache TTL",
+      "description": "Pricing response cache TTL in seconds",
+      "default": 15,
+      "min": 1,
+      "max": 300
+    },
+    "max_requests_per_minute": {
+      "type": "number",
+      "title": "Requests Per Minute",
+      "description": "Hard cap for per-minute API calls",
+      "default": 12,
+      "min": 1,
+      "max": 120
+    },
+    "max_requests_per_day": {
+      "type": "number",
+      "title": "Requests Per Day",
+      "description": "Hard cap for daily API calls",
+      "default": 250,
+      "min": 1,
+      "max": 10000
+    },
+    "allow_stale_cache_on_limit": {
+      "type": "boolean",
+      "title": "Allow Stale Cache On Limit",
+      "description": "When quota is exceeded, allow returning stale cache",
+      "default": true
+    },
+    "quota_state_file": {
+      "type": "string",
+      "title": "Quota State File",
+      "description": "Optional. Leave empty to use default (~/.amadeus_mcp/quota_state.json)",
+      "default": ""
+    }
+  },
+  "keywords": [
+    "amadeus",
+    "flights",
+    "mcp",
+    "excel"
+  ],
+  "license": "MIT"
+}
